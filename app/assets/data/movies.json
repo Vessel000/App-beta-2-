@@ -1,0 +1,382 @@
+[
+  {
+    "id": "homem-de-ferro",
+    "title": "Homem de Ferro",
+    "year": 2008,
+    "synopsis": "O bilionário Tony Stark constrói uma armadura para escapar do cativeiro e decide usá-la para proteger o mundo.",
+    "posterUrl": "assets/data/img/homem-de-ferro.jpg",
+    "director": "Jon Favreau",
+    "genre": "Ficção científica · Ação",
+    "duration": "2h 06min"
+  },
+  {
+    "id": "o-incrivel-hulk",
+    "title": "O Incrível Hulk",
+    "year": 2008,
+    "synopsis": "Bruce Banner foge do exército enquanto procura uma cura para o monstro verde que vive dentro dele.",
+    "posterUrl": "assets/data/img/o-incrivel-hulk.jpg",
+    "director": "Louis Leterrier",
+    "genre": "Ação · Ficção científica",
+    "duration": "1h 52min"
+  },
+  {
+    "id": "homem-de-ferro-2",
+    "title": "Homem de Ferro 2",
+    "year": 2010,
+    "synopsis": "Tony Stark enfrenta a pressão do governo e um inimigo russo enquanto a própria armadura ameaça sua vida.",
+    "posterUrl": "assets/data/img/homem-de-ferro-2.jpg",
+    "director": "Jon Favreau",
+    "genre": "Ação · Ficção científica",
+    "duration": "2h 04min"
+  },
+  {
+    "id": "thor",
+    "title": "Thor",
+    "year": 2011,
+    "synopsis": "O arrogante deus do trovão é banido para a Terra e precisa provar que merece empunhar o martelo Mjölnir.",
+    "posterUrl": "assets/data/img/thor.jpg",
+    "director": "Kenneth Branagh",
+    "genre": "Fantasia · Ação",
+    "duration": "1h 55min"
+  },
+  {
+    "id": "capitao-america-o-primeiro-vingador",
+    "title": "Capitão América: O Primeiro Vingador",
+    "year": 2011,
+    "synopsis": "Steve Rogers, um jovem frágil, vira super-soldado e enfrenta a Hydra durante a Segunda Guerra Mundial.",
+    "posterUrl": "assets/data/img/capitao-america-o-primeiro-vingador.jpg",
+    "director": "Joe Johnston",
+    "genre": "Ação · Aventura",
+    "duration": "2h 04min"
+  },
+  {
+    "id": "os-vingadores",
+    "title": "Os Vingadores",
+    "year": 2012,
+    "synopsis": "Nick Fury reúne os maiores heróis da Terra para impedir a invasão liderada por Loki.",
+    "posterUrl": "assets/data/img/os-vingadores.jpg",
+    "director": "Joss Whedon",
+    "genre": "Ação · Ficção científica",
+    "duration": "2h 23min"
+  },
+  {
+    "id": "homem-de-ferro-3",
+    "title": "Homem de Ferro 3",
+    "year": 2013,
+    "synopsis": "Depois de um ataque devastador, Tony Stark precisa se reinventar para enfrentar o misterioso Mandarim.",
+    "posterUrl": "assets/data/img/homem-de-ferro-3.jpg",
+    "director": "Shane Black",
+    "genre": "Ação · Ficção científica",
+    "duration": "2h 10min"
+  },
+  {
+    "id": "thor-o-mundo-sombrio",
+    "title": "Thor: O Mundo Sombrio",
+    "year": 2013,
+    "synopsis": "Thor une forças com Loki para deter uma antiga raça de elfos sombrios que quer mergulhar o universo na escuridão.",
+    "posterUrl": "assets/data/img/thor-o-mundo-sombrio.jpg",
+    "director": "Alan Taylor",
+    "genre": "Fantasia · Ação",
+    "duration": "1h 52min"
+  },
+  {
+    "id": "capitao-america-2-o-soldado-invernal",
+    "title": "Capitão América 2: O Soldado Invernal",
+    "year": 2014,
+    "synopsis": "Steve Rogers descobre uma conspiração dentro da S.H.I.E.L.D. e passa a ser perseguido por um assassino misterioso.",
+    "posterUrl": "assets/data/img/capitao-america-2-o-soldado-invernal.jpg",
+    "director": "Anthony e Joe Russo",
+    "genre": "Ação · Suspense",
+    "duration": "2h 16min"
+  },
+  {
+    "id": "guardioes-da-galaxia",
+    "title": "Guardiões da Galáxia",
+    "year": 2014,
+    "synopsis": "Um grupo improvável de renegados se une para proteger uma poderosa esfera de um vilão cósmico.",
+    "posterUrl": "assets/data/img/guardioes-da-galaxia.jpg",
+    "director": "James Gunn",
+    "genre": "Ficção científica · Comédia",
+    "duration": "2h 01min"
+  },
+  {
+    "id": "vingadores-era-de-ultron",
+    "title": "Vingadores: Era de Ultron",
+    "year": 2015,
+    "synopsis": "Os Vingadores precisam deter Ultron, uma inteligência artificial que decide extinguir a humanidade.",
+    "posterUrl": "assets/data/img/vingadores-era-de-ultron.jpg",
+    "director": "Joss Whedon",
+    "genre": "Ação · Ficção científica",
+    "duration": "2h 21min"
+  },
+  {
+    "id": "homem-formiga",
+    "title": "Homem-Formiga",
+    "year": 2015,
+    "synopsis": "Scott Lang, um ladrão reformado, ganha um traje que o faz encolher e precisa realizar um assalto decisivo.",
+    "posterUrl": "assets/data/img/homem-formiga.jpg",
+    "director": "Peyton Reed",
+    "genre": "Ação · Comédia",
+    "duration": "1h 57min"
+  },
+  {
+    "id": "capitao-america-guerra-civil",
+    "title": "Capitão América: Guerra Civil",
+    "year": 2016,
+    "synopsis": "Uma lei de controle de super-heróis divide os Vingadores em dois lados opostos.",
+    "posterUrl": "assets/data/img/capitao-america-guerra-civil.jpg",
+    "director": "Anthony e Joe Russo",
+    "genre": "Ação · Ficção científica",
+    "duration": "2h 27min"
+  },
+  {
+    "id": "doutor-estranho",
+    "title": "Doutor Estranho",
+    "year": 2016,
+    "synopsis": "Um cirurgião arrogante descobre o mundo da magia depois de um acidente e se torna protetor da realidade.",
+    "posterUrl": "assets/data/img/doutor-estranho.jpg",
+    "director": "Scott Derrickson",
+    "genre": "Fantasia · Ação",
+    "duration": "1h 55min"
+  },
+  {
+    "id": "guardioes-da-galaxia-vol-2",
+    "title": "Guardiões da Galáxia Vol. 2",
+    "year": 2017,
+    "synopsis": "Os Guardiões tentam manter a equipe unida enquanto Peter Quill conhece sua verdadeira origem.",
+    "posterUrl": "assets/data/img/guardioes-da-galaxia-vol-2.jpg",
+    "director": "James Gunn",
+    "genre": "Ficção científica · Comédia",
+    "duration": "2h 16min"
+  },
+  {
+    "id": "homem-aranha-de-volta-ao-lar",
+    "title": "Homem-Aranha: De Volta ao Lar",
+    "year": 2017,
+    "synopsis": "Peter Parker tenta equilibrar a vida de estudante com o desejo de provar seu valor a Tony Stark.",
+    "posterUrl": "assets/data/img/homem-aranha-de-volta-ao-lar.jpg",
+    "director": "Jon Watts",
+    "genre": "Ação · Aventura",
+    "duration": "2h 13min"
+  },
+  {
+    "id": "thor-ragnarok",
+    "title": "Thor: Ragnarok",
+    "year": 2017,
+    "synopsis": "Preso em um planeta distante, Thor precisa escapar a tempo de salvar Asgard da deusa Hela.",
+    "posterUrl": "assets/data/img/thor-ragnarok.jpg",
+    "director": "Taika Waititi",
+    "genre": "Ação · Comédia",
+    "duration": "2h 10min"
+  },
+  {
+    "id": "pantera-negra",
+    "title": "Pantera Negra",
+    "year": 2018,
+    "synopsis": "T'Challa volta a Wakanda para assumir o trono e enfrenta um rival que ameaça o seu povo.",
+    "posterUrl": "assets/data/img/pantera-negra.jpg",
+    "director": "Ryan Coogler",
+    "genre": "Ação · Aventura",
+    "duration": "2h 14min"
+  },
+  {
+    "id": "vingadores-guerra-infinita",
+    "title": "Vingadores: Guerra Infinita",
+    "year": 2018,
+    "synopsis": "Os heróis se unem aos Guardiões da Galáxia para impedir que Thanos reúna as Joias do Infinito.",
+    "posterUrl": "assets/data/img/vingadores-guerra-infinita.jpg",
+    "director": "Anthony e Joe Russo",
+    "genre": "Ação · Ficção científica",
+    "duration": "2h 29min"
+  },
+  {
+    "id": "homem-formiga-e-a-vespa",
+    "title": "Homem-Formiga e a Vespa",
+    "year": 2018,
+    "synopsis": "Scott Lang se une a Hope van Dyne e Hank Pym em uma missão para resgatar alguém do reino quântico.",
+    "posterUrl": "assets/data/img/homem-formiga-e-a-vespa.jpg",
+    "director": "Peyton Reed",
+    "genre": "Ação · Comédia",
+    "duration": "1h 58min"
+  },
+  {
+    "id": "capita-marvel",
+    "title": "Capitã Marvel",
+    "year": 2019,
+    "synopsis": "Carol Danvers descobre seus poderes e se vê no meio de uma guerra entre duas raças alienígenas.",
+    "posterUrl": "assets/data/img/capita-marvel.jpg",
+    "director": "Anna Boden e Ryan Fleck",
+    "genre": "Ação · Ficção científica",
+    "duration": "2h 03min"
+  },
+  {
+    "id": "vingadores-ultimato",
+    "title": "Vingadores: Ultimato",
+    "year": 2019,
+    "synopsis": "Após a devastação causada por Thanos, os Vingadores restantes tentam um plano final para reverter o estrago.",
+    "posterUrl": "assets/data/img/vingadores-ultimato.jpg",
+    "director": "Anthony e Joe Russo",
+    "genre": "Ação · Ficção científica",
+    "duration": "3h 01min"
+  },
+  {
+    "id": "homem-aranha-longe-de-casa",
+    "title": "Homem-Aranha: Longe de Casa",
+    "year": 2019,
+    "synopsis": "Em uma viagem escolar pela Europa, Peter Parker é recrutado por Nick Fury para enfrentar criaturas elementais.",
+    "posterUrl": "assets/data/img/homem-aranha-longe-de-casa.jpg",
+    "director": "Jon Watts",
+    "genre": "Ação · Aventura",
+    "duration": "2h 09min"
+  },
+  {
+    "id": "viuva-negra",
+    "title": "Viúva Negra",
+    "year": 2021,
+    "synopsis": "Natasha Romanoff enfrenta seu passado e uma conspiração ligada ao programa que a formou.",
+    "posterUrl": "assets/data/img/viuva-negra.jpg",
+    "director": "Cate Shortland",
+    "genre": "Ação · Espionagem",
+    "duration": "2h 14min"
+  },
+  {
+    "id": "shang-chi-e-a-lenda-dos-dez-aneis",
+    "title": "Shang-Chi e a Lenda dos Dez Anéis",
+    "year": 2021,
+    "synopsis": "Shang-Chi é forçado a encarar o passado e a organização criminosa liderada por seu pai.",
+    "posterUrl": "assets/data/img/shang-chi-e-a-lenda-dos-dez-aneis.jpg",
+    "director": "Destin Daniel Cretton",
+    "genre": "Ação · Fantasia",
+    "duration": "2h 12min"
+  },
+  {
+    "id": "eternos",
+    "title": "Eternos",
+    "year": 2021,
+    "synopsis": "Seres imortais que protegem a humanidade há milênios saem das sombras para enfrentar os Deviantes.",
+    "posterUrl": "assets/data/img/eternos.jpg",
+    "director": "Chloé Zhao",
+    "genre": "Ação · Fantasia",
+    "duration": "2h 36min"
+  },
+  {
+    "id": "homem-aranha-sem-volta-para-casa",
+    "title": "Homem-Aranha: Sem Volta Para Casa",
+    "year": 2021,
+    "synopsis": "Com a identidade revelada, Peter Parker pede ajuda ao Doutor Estranho e acaba abrindo o multiverso.",
+    "posterUrl": "assets/data/img/homem-aranha-sem-volta-para-casa.jpg",
+    "director": "Jon Watts",
+    "genre": "Ação · Aventura",
+    "duration": "2h 28min"
+  },
+  {
+    "id": "doutor-estranho-no-multiverso-da-loucura",
+    "title": "Doutor Estranho no Multiverso da Loucura",
+    "year": 2022,
+    "synopsis": "Doutor Estranho viaja pelo multiverso para proteger uma jovem perseguida por uma ameaça sombria.",
+    "posterUrl": "assets/data/img/doutor-estranho-no-multiverso-da-loucura.jpg",
+    "director": "Sam Raimi",
+    "genre": "Fantasia · Terror",
+    "duration": "2h 06min"
+  },
+  {
+    "id": "thor-amor-e-trovao",
+    "title": "Thor: Amor e Trovão",
+    "year": 2022,
+    "synopsis": "Thor parte em uma jornada para deter o Carniceiro dos Deuses, que quer exterminar todas as divindades.",
+    "posterUrl": "assets/data/img/thor-amor-e-trovao.jpg",
+    "director": "Taika Waititi",
+    "genre": "Ação · Comédia",
+    "duration": "1h 59min"
+  },
+  {
+    "id": "pantera-negra-wakanda-para-sempre",
+    "title": "Pantera Negra: Wakanda Para Sempre",
+    "year": 2022,
+    "synopsis": "Wakanda luta para se proteger após a morte do rei enquanto uma nova ameaça surge das profundezas do oceano.",
+    "posterUrl": "assets/data/img/pantera-negra-wakanda-para-sempre.jpg",
+    "director": "Ryan Coogler",
+    "genre": "Ação · Drama",
+    "duration": "2h 41min"
+  },
+  {
+    "id": "homem-formiga-e-a-vespa-quantumania",
+    "title": "Homem-Formiga e a Vespa: Quantumania",
+    "year": 2023,
+    "synopsis": "Scott Lang e sua família ficam presos no Reino Quântico e enfrentam Kang, o Conquistador.",
+    "posterUrl": "assets/data/img/homem-formiga-e-a-vespa-quantumania.jpg",
+    "director": "Peyton Reed",
+    "genre": "Ação · Ficção científica",
+    "duration": "2h 05min"
+  },
+  {
+    "id": "guardioes-da-galaxia-vol-3",
+    "title": "Guardiões da Galáxia Vol. 3",
+    "year": 2023,
+    "synopsis": "Os Guardiões fazem uma última missão para salvar a vida de Rocket e enfrentar o seu criador.",
+    "posterUrl": "assets/data/img/guardioes-da-galaxia-vol-3.jpg",
+    "director": "James Gunn",
+    "genre": "Ficção científica · Comédia",
+    "duration": "2h 30min"
+  },
+  {
+    "id": "as-marvels",
+    "title": "As Marvels",
+    "year": 2023,
+    "synopsis": "Carol Danvers, Monica Rambeau e Kamala Khan trocam de lugar sempre que usam seus poderes e precisam agir em equipe.",
+    "posterUrl": "assets/data/img/as-marvels.jpg",
+    "director": "Nia DaCosta",
+    "genre": "Ação · Ficção científica",
+    "duration": "1h 45min"
+  },
+  {
+    "id": "deadpool-e-wolverine",
+    "title": "Deadpool & Wolverine",
+    "year": 2024,
+    "synopsis": "Deadpool é recrutado pela AVT e se une a um relutante Wolverine para salvar o seu universo.",
+    "posterUrl": "assets/data/img/deadpool-e-wolverine.jpg",
+    "director": "Shawn Levy",
+    "genre": "Ação · Comédia",
+    "duration": "2h 08min"
+  },
+  {
+    "id": "capitao-america-admiravel-mundo-novo",
+    "title": "Capitão América: Admirável Mundo Novo",
+    "year": 2025,
+    "synopsis": "Sam Wilson assume o escudo e se vê envolvido em uma crise internacional que ameaça a ordem mundial.",
+    "posterUrl": "assets/data/img/capitao-america-admiravel-mundo-novo.jpg",
+    "director": "Julius Onah",
+    "genre": "Ação · Suspense",
+    "duration": "1h 58min"
+  },
+  {
+    "id": "thunderbolts",
+    "title": "Thunderbolts*",
+    "year": 2025,
+    "synopsis": "Um grupo de anti-heróis é reunido para uma missão perigosa que pode ser uma armadilha.",
+    "posterUrl": "assets/data/img/thunderbolts.jpg",
+    "director": "Jake Schreier",
+    "genre": "Ação · Aventura",
+    "duration": "2h 07min"
+  },
+  {
+    "id": "quarteto-fantastico-primeiros-passos",
+    "title": "Quarteto Fantástico: Primeiros Passos",
+    "year": 2025,
+    "synopsis": "A primeira família da Marvel precisa proteger a Terra de Galactus, o devorador de mundos, e de seu arauto.",
+    "posterUrl": "assets/data/img/quarteto-fantastico-primeiros-passos.jpg",
+    "director": "Matt Shakman",
+    "genre": "Ficção científica · Aventura",
+    "duration": "1h 55min"
+  },
+  {
+    "id": "homem-aranha-um-novo-dia",
+    "title": "Homem-Aranha: Um Novo Dia",
+    "year": 2026,
+    "synopsis": "Quatro anos depois de Sem Volta Para Casa, Peter Parker vive sozinho em uma cidade que o esqueceu e enfrenta uma ameaça que quase ninguém consegue ver.",
+    "posterUrl": "assets/data/img/homem-aranha-um-novo-dia.jpg",
+    "director": "Destin Daniel Cretton",
+    "genre": "Ação · Aventura",
+    "duration": "2h 30min"
+  }
+]

@@ -1,29 +1,75 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:film_review_flutter/model/review.dart';
+import 'package:film_review_flutter/model/review_stats.dart';
+import 'package:film_review_flutter/model/review_validator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'app/lib/main.dart';
-
+// Testes simples das regras do app (não precisam abrir telas).
+// Para rodar: flutter test
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MaterialApp());
+  test('aceita uma avaliação de nota média válida', () {
+    final error = ReviewValidator.validate(
+      comment: 'Filme bom, gostei da história.',
+      stars: 3,
+      criteria: [],
+      existingReviews: [],
+    );
+    expect(error, isNull); // null = nenhum erro
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('recusa nota que não é múltipla de 0,5', () {
+    final error = ReviewValidator.validate(
+      comment: 'Filme bom, gostei da história.',
+      stars: 3.3,
+      criteria: [],
+      existingReviews: [],
+    );
+    expect(error, 'Selecione uma nota entre 1 e 5, em intervalos de 0,5.');
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('nota extrema exige comentário longo', () {
+    final error = ReviewValidator.validate(
+      comment: 'Muito bom!',
+      stars: 5,
+      criteria: ['Roteiro', 'Direção'],
+      existingReviews: [],
+    );
+    expect(error, 'Esta nota exige pelo menos 1000 caracteres.');
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('recusa letras repetidas em excesso', () {
+    final error = ReviewValidator.validate(
+      comment: 'aaaaaaa bom',
+      stars: 3,
+      criteria: [],
+      existingReviews: [],
+    );
+    expect(error, 'A avaliação contém letras repetidas em excesso.');
+  });
+
+  test('recusa avaliação duplicada (ignora acento e pontuação)', () {
+    final existing = Review(
+      movieId: 'filme-a',
+      author: 'Ana',
+      stars: 3,
+      comment: 'Filme bom, gostei da história.',
+      createdAt: DateTime(2026, 1, 1),
+    );
+    final error = ReviewValidator.validate(
+      comment: 'filme bom gostei da historia',
+      stars: 3,
+      criteria: [],
+      existingReviews: [existing],
+    );
+    expect(error, 'Você já enviou uma avaliação igual para este filme.');
+  });
+
+  test('ReviewStats calcula contagem e média', () {
+    final reviews = [
+      Review(movieId: 'a', author: 'Ana', stars: 4, comment: 'x', createdAt: DateTime(2026)),
+      Review(movieId: 'a', author: 'Bia', stars: 5, comment: 'y', createdAt: DateTime(2026)),
+    ];
+    final stats = ReviewStats(reviews);
+    expect(stats.count, 2);
+    expect(stats.average, 4.5);
   });
 }

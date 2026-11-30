@@ -4,8 +4,14 @@ import '../../model/movie.dart';
 import '../../model/review_stats.dart';
 import '../theme/app_theme.dart';
 
-String formatRating(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
+// Peças de tela usadas em mais de um lugar do app.
 
+// Transforma 4.6 em "4,6" (uma casa decimal e vírgula, como no Brasil).
+String formatRating(double value) {
+  return value.toStringAsFixed(1).replaceAll('.', ',');
+}
+
+// Transforma uma data em texto: "agora", "há 5 min", "há 2 h", "há 3 dias".
 String timeAgo(DateTime date) {
   final diff = DateTime.now().difference(date);
   if (diff.inMinutes < 1) return 'agora';
@@ -15,7 +21,8 @@ String timeAgo(DateTime date) {
   return 'há ${diff.inDays} dias';
 }
 
-/// Pôster do filme. Se não houver imagem (ou ela falhar), mostra um gradiente.
+// Pôster do filme. Se o filme não tem imagem (ou a imagem não é encontrada),
+// mostra um fundo colorido com um ícone no lugar.
 class MoviePoster extends StatelessWidget {
   const MoviePoster({
     required this.movie,
@@ -28,9 +35,10 @@ class MoviePoster extends StatelessWidget {
   final Movie movie;
   final double? width;
   final double? height;
-  final double radius;
+  final double radius; // arredondamento dos cantos
 
-  static const _palettes = [
+  // Cores dos fundos usados quando não há imagem.
+  static const List<List<Color>> _gradients = [
     [Color(0xFFB45309), Color(0xFF1F2937)],
     [Color(0xFF6D28D9), Color(0xFF111827)],
     [Color(0xFF047857), Color(0xFF0F172A)],
@@ -39,8 +47,11 @@ class MoviePoster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = _palettes[movie.id.hashCode.abs() % _palettes.length];
-    final fallback = DecoratedBox(
+    // O tamanho do título escolhe uma das 4 cores (o mesmo filme sempre tem a mesma).
+    // O operador % devolve o resto da divisão, então o número fica entre 0 e 3.
+    final colors = _gradients[movie.title.length % _gradients.length];
+
+    final placeholder = Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -52,26 +63,28 @@ class MoviePoster extends StatelessWidget {
         child: Icon(Icons.movie_outlined, color: Colors.white70),
       ),
     );
-    final url = movie.posterUrl;
 
+    Widget image = placeholder;
+    final url = movie.posterUrl;
+    if (url != null) {
+      // errorBuilder roda se o arquivo da imagem não existir: assim o app
+      // mostra o fundo colorido em vez de quebrar.
+      image = Image.asset(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => placeholder,
+      );
+    }
+
+    // ClipRRect recorta a imagem com os cantos arredondados.
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: url == null
-            ? fallback
-            : Image.asset(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => fallback,
-              ),
-      ),
+      child: SizedBox(width: width, height: height, child: image),
     );
   }
 }
 
-/// Estrela + nota média (ex.: ★ 4,6).
+// Estrela + nota média (ex.: ★ 4,6). Sem avaliações mostra "Sem notas".
 class RatingLabel extends StatelessWidget {
   const RatingLabel(this.stats, {this.fontSize = 14, super.key});
 
@@ -81,10 +94,7 @@ class RatingLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (stats.count == 0) {
-      return const Text(
-        'Sem notas',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-      );
+      return const Text('Sem notas', style: AppText.muted12);
     }
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -100,7 +110,7 @@ class RatingLabel extends StatelessWidget {
   }
 }
 
-/// Fileira de 5 estrelas pequenas (suporta meia estrela).
+// Fileira de 5 estrelas pequenas (aceita meia estrela).
 class StarsRow extends StatelessWidget {
   const StarsRow(this.value, {this.size = 16, super.key});
 
@@ -109,45 +119,58 @@ class StarsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(5, (i) {
-        final n = i + 1;
-        final IconData icon;
-        if (value >= n) {
-          icon = Icons.star_rounded;
-        } else if (value >= n - 0.5) {
-          icon = Icons.star_half_rounded;
-        } else {
-          icon = Icons.star_outline_rounded;
-        }
-        return Icon(
-          icon,
-          size: size,
-          color: value >= n - 0.5 ? AppColors.amber : AppColors.starEmpty,
-        );
-      }),
-    );
+    final stars = <Widget>[];
+    for (int n = 1; n <= 5; n++) {
+      IconData icon = Icons.star_outline_rounded; // vazia
+      Color color = AppColors.starEmpty;
+
+      if (value >= n) {
+        icon = Icons.star_rounded; // cheia
+        color = AppColors.amber;
+      } else if (value >= n - 0.5) {
+        icon = Icons.star_half_rounded; // meia
+        color = AppColors.amber;
+      }
+      stars.add(Icon(icon, size: size, color: color));
+    }
+    return Row(mainAxisSize: MainAxisSize.min, children: stars);
   }
 }
 
-/// Chip de filtro / critério (selecionado = marrom com texto âmbar).
+// Botão em formato de pílula que liga e desliga.
+// Usado nos filtros da Home, nas abas das reviews e nos critérios da avaliação.
 class ToggleChip extends StatelessWidget {
   const ToggleChip({
     required this.label,
     required this.selected,
     required this.onTap,
-    this.showCheck = false,
+    this.showCheck = false, // mostra um ✓ quando está selecionado
     super.key,
   });
 
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback onTap; // VoidCallback = função sem parâmetros e sem retorno
   final bool showCheck;
 
   @override
   Widget build(BuildContext context) {
+    final content = <Widget>[];
+    if (selected && showCheck) {
+      content.add(const Icon(Icons.check_rounded, size: 14, color: AppColors.amber));
+      content.add(const SizedBox(width: 6));
+    }
+    content.add(Text(
+      label,
+      style: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: selected ? AppColors.amber : AppColors.textSecondary,
+      ),
+    ));
+
+    // Material + InkWell dão o efeito de "ondinha" ao tocar.
+    // Um Container com GestureDetector funcionaria, mas sem esse efeito visual.
     return Material(
       color: selected ? AppColors.amberBg : AppColors.surfaceAlt,
       shape: RoundedRectangleBorder(
@@ -163,31 +186,14 @@ class ToggleChip extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (selected && showCheck) ...[
-                const Icon(Icons.check_rounded,
-                    size: 14, color: AppColors.amber),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? AppColors.amber : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: content),
         ),
       ),
     );
   }
 }
 
-/// Card com escudo + título + mensagem (avisos do selo de rigor).
+// Card com escudo, título e mensagem (os avisos sobre as notas extremas).
 class InfoCard extends StatelessWidget {
   const InfoCard({
     required this.title,
@@ -199,7 +205,7 @@ class InfoCard extends StatelessWidget {
 
   final String title;
   final String message;
-  final Tone tone;
+  final Tone tone; // cores do card
   final Color titleColor;
 
   @override
@@ -217,6 +223,7 @@ class InfoCard extends StatelessWidget {
         children: [
           Icon(Icons.verified_user_outlined, color: tone.fg, size: 22),
           const SizedBox(width: 12),
+          // Expanded faz o texto ocupar o espaço que sobrou e quebrar linha.
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,7 +254,8 @@ class InfoCard extends StatelessWidget {
   }
 }
 
-/// Item de lista de filme (pôster pequeno, título, ano · gênero, nota).
+// Linha de filme: pôster pequeno, título, "ano · gênero" e nota.
+// Usada na Home e na aba Explorar.
 class MovieListTile extends StatelessWidget {
   const MovieListTile({
     required this.movie,
@@ -262,8 +270,8 @@ class MovieListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitle =
-        movie.genre == null ? '${movie.year}' : '${movie.year} · ${movie.genre}';
+    String subtitle = '${movie.year}';
+    if (movie.genre != null) subtitle = '${movie.year} · ${movie.genre}';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -286,20 +294,14 @@ class MovieListTile extends StatelessWidget {
                       Text(
                         movie.title,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        overflow: TextOverflow.ellipsis, // corta com "..."
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
-                        ),
-                      ),
+                      Text(subtitle, style: AppText.muted12),
                     ],
                   ),
                 ),

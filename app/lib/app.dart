@@ -1,35 +1,34 @@
 import 'package:flutter/material.dart';
 
-import 'model/repositories/movie_catalog_repository.dart';
 import 'controller/profile_controller.dart';
+import 'model/repositories/movie_catalog_repository.dart';
 import 'model/repositories/review_repository.dart';
 import 'view/pages/home_page.dart';
 import 'view/theme/app_theme.dart';
 
-class FilmReviewApp extends StatefulWidget {
-  const FilmReviewApp({super.key});
+// Widget raiz: configura o tema e define a primeira tela do app.
+class FilmReviewApp extends StatelessWidget {
+  const FilmReviewApp({
+    required this.movieRepository,
+    required this.reviewRepository,
+    required this.profile,
+    super.key,
+  });
 
-  @override
-  State<FilmReviewApp> createState() => _FilmReviewAppState();
-}
-
-class _FilmReviewAppState extends State<FilmReviewApp> {
-  // A classe vai instânciar 3 dos objetos mais importantes para o app
-  // Sendo eles: O catalogo de filmes, as reviews, e os perfis
-  final _movieRepository = MovieCatalogRepository();
-  final _reviewRepository = InMemoryReviewRepository();
-  final _profile = ProfileController();
+  final MovieCatalogRepository movieRepository; // catálogo de filmes
+  final ReviewRepository reviewRepository; // avaliações
+  final ProfileController profile; // quem está usando o app
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'CineCrivo',
-      debugShowCheckedModeBanner: false,
+      debugShowCheckedModeBanner: false, // esconde a faixa "DEBUG"
       theme: buildAppTheme(),
       home: HomePage(
-        movieRepository: _movieRepository,
-        reviewRepository: _reviewRepository,
-        profile: _profile,
+        movieRepository: movieRepository,
+        reviewRepository: reviewRepository,
+        profile: profile,
       ),
     );
   }

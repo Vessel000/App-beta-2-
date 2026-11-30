@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Paleta extraída do mockup do CineCrivo.
+// Todas as cores do app em um só lugar (vindas do mockup do CineCrivo).
+// Para mudar uma cor no app inteiro, basta mudar aqui.
 class AppColors {
-  AppColors._();
-
   static const background = Color(0xFF0E0E13);
   static const surface = Color(0xFF17171E);
   static const surfaceAlt = Color(0xFF22222B);
@@ -29,7 +28,29 @@ class AppColors {
   static const redBorder = Color(0xFF6B2A2F);
 }
 
-/// Conjunto de cores (texto/ícone, fundo, borda) usado em cards e estrelas.
+// Estilos de texto que se repetem em várias telas.
+class AppText {
+  static const pageTitle = TextStyle(
+    color: AppColors.primary,
+    fontSize: 28,
+    fontWeight: FontWeight.w800,
+  );
+  static const sectionTitle = TextStyle(
+    color: AppColors.primary,
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+  );
+  static const fieldTitle = TextStyle(
+    color: AppColors.primary,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+  );
+  static const muted13 = TextStyle(color: AppColors.textSecondary, fontSize: 13);
+  static const muted12 = TextStyle(color: AppColors.textSecondary, fontSize: 12);
+  static const muted11 = TextStyle(color: AppColors.textSecondary, fontSize: 11);
+}
+
+// Um "kit" de 3 cores (texto/ícone, fundo e borda) usado em cards e estrelas.
 class Tone {
   const Tone({required this.fg, required this.bg, required this.border});
 
@@ -58,7 +79,8 @@ class Tone {
     border: AppColors.border,
   );
 
-  /// Cor da nota: verde (4,5+), vermelho (até 1,5) ou âmbar.
+  // Escolhe o kit de cores pela nota: verde (4,5 ou mais), vermelho (1,5 ou menos)
+  // ou âmbar no meio.
   static Tone forRating(double stars) {
     if (stars >= 4.5) return green;
     if (stars <= 1.5) return red;
@@ -66,24 +88,27 @@ class Tone {
   }
 }
 
-ThemeData buildAppTheme() {
-  const scheme = ColorScheme.dark(
-    primary: AppColors.primary,
-    onPrimary: AppColors.onPrimary,
-    secondary: AppColors.amber,
-    surface: AppColors.surface,
-    onSurface: AppColors.textPrimary,
-    error: AppColors.red,
-  );
-
-  final inputBorder = OutlineInputBorder(
+// Borda arredondada dos campos de texto (muda só a cor).
+OutlineInputBorder _inputBorder(Color color) {
+  return OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: AppColors.border),
+    borderSide: BorderSide(color: color),
   );
+}
 
+// Monta o tema do app inteiro (escuro). As telas herdam estes estilos,
+// por isso não precisam repetir cor/forma em cada botão ou campo.
+ThemeData buildAppTheme() {
   return ThemeData(
     useMaterial3: true,
-    colorScheme: scheme,
+    colorScheme: const ColorScheme.dark(
+      primary: AppColors.primary,
+      onPrimary: AppColors.onPrimary,
+      secondary: AppColors.amber,
+      surface: AppColors.surface,
+      onSurface: AppColors.textPrimary,
+      error: AppColors.red,
+    ),
     scaffoldBackgroundColor: AppColors.background,
     dividerColor: AppColors.border,
     appBarTheme: const AppBarTheme(
@@ -105,21 +130,17 @@ ThemeData buildAppTheme() {
       fillColor: AppColors.surface,
       hintStyle: const TextStyle(color: AppColors.textSecondary),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: inputBorder,
-      enabledBorder: inputBorder,
-      focusedBorder: inputBorder.copyWith(
-        borderSide: const BorderSide(color: AppColors.primary),
-      ),
+      border: _inputBorder(AppColors.border),
+      enabledBorder: _inputBorder(AppColors.border),
+      focusedBorder: _inputBorder(AppColors.primary),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
         elevation: 0,
-        minimumSize: const Size.fromHeight(54),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        minimumSize: const Size.fromHeight(54), // largura total, altura 54
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
       ),
     ),
@@ -134,6 +155,9 @@ ThemeData buildAppTheme() {
       surfaceTintColor: Colors.transparent,
       indicatorColor: Colors.transparent,
       height: 68,
+      // WidgetStateProperty.resolveWith é o único jeito de ter cor DIFERENTE
+      // para o item selecionado e para os demais na barra de navegação.
+      // A função recebe os "estados" do item e devolve o estilo certo.
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
         return TextStyle(

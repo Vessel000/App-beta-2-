@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../model/repositories/movie_catalog_repository.dart';
 import '../../controller/profile_controller.dart';
-import '../../model/repositories/review_repository.dart';
 import '../../model/movie.dart';
+import '../../model/repositories/movie_catalog_repository.dart';
+import '../../model/repositories/review_repository.dart';
 import '../../model/review_stats.dart';
 import '../theme/app_theme.dart';
 import '../widgets/cine_widgets.dart';
@@ -11,6 +11,8 @@ import 'movie_details_page.dart';
 import 'movie_selection_page.dart';
 import 'profile_page.dart';
 
+// Tela principal: tem a barra de baixo e as 3 abas (Início, Explorar, Perfil).
+// Também carrega a lista de filmes uma única vez e entrega para as abas.
 class HomePage extends StatefulWidget {
   const HomePage({
     required this.movieRepository,
@@ -28,39 +30,87 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late final Future<List<Movie>> _movies = widget.movieRepository.getMovies();
-  int _tab = 0;
+  List<Movie> _movies = []; // filmes carregados do JSON
+  bool _loading = true; // true enquanto lê o arquivo
+  bool _loadFailed = false; // true se deu erro ao ler
+  int _tab = 0; // aba atual: 0 Início, 1 Explorar, 2 Perfil
 
+  // initState roda uma única vez, quando a tela é criada.
+  @override
+  void initState() {
+    super.initState();
+    _loadMovies();
+  }
+
+  // Lê os filmes do JSON e atualiza a tela quando terminar.
+  Future<void> _loadMovies() async {
+    try {
+      final movies = await widget.movieRepository.getMovies();
+
+      // "mounted" diz se a tela ainda existe. Depois de um await ela pode
+      // ter sido fechada, e usar setState nesse caso daria erro.
+      if (!mounted) return;
+      setState(() {
+        _movies = movies;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadFailed = true;
+        _loading = false;
+      });
+    }
+  }
+
+  // Abre a tela de detalhes e, quando o usuário voltar, redesenha esta tela
+  // para as médias e notas aparecerem atualizadas.
   Future<void> _openMovie(Movie movie) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => MovieDetailsPage(
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (context) => MovieDetailsPage(
         movie: movie,
         reviewRepository: widget.reviewRepository,
         profile: widget.profile,
       ),
     ));
-    // Atualiza notas/médias ao voltar.
     if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    // Enquanto os filmes carregam (ou se der erro) as abas de filmes mostram
+    // uma mensagem no lugar do conteúdo. A aba Perfil funciona sempre.
+    Widget? statusMessage;
+    if (_loading) {
+      statusMessage = const Center(child: CircularProgressIndicator());
+    } else if (_loadFailed) {
+      statusMessage = const Center(
+        child: Text('Não foi possível carregar os filmes.'),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
+        // IndexedStack mostra só a aba escolhida, mas mantém todas "vivas".
+        // Assim, o texto digitado na busca não se perde ao trocar de aba.
+        // (Uma troca simples recriaria a aba do zero a cada vez.)
         child: IndexedStack(
           index: _tab,
           children: [
-            _HomeTab(
-              movies: _movies,
-              reviewRepository: widget.reviewRepository,
-              onOpenMovie: _openMovie,
-              onSeeAll: () => setState(() => _tab = 1),
-            ),
-            MovieSelectionPage(
-              movies: _movies,
-              reviewRepository: widget.reviewRepository,
-              onMovieSelected: _openMovie,
-            ),
+            // "a ?? b" usa a se não for nulo; senão usa b.
+            statusMessage ??
+                _HomeTab(
+                  movies: _movies,
+                  reviewRepository: widget.reviewRepository,
+                  onOpenMovie: _openMovie,
+                  onSeeAll: () => setState(() => _tab = 1),
+                ),
+            statusMessage ??
+                MovieSelectionPage(
+                  movies: _movies,
+                  reviewRepository: widget.reviewRepository,
+                  onMovieSelected: _openMovie,
+                ),
             ProfilePage(profile: widget.profile),
           ],
         ),
@@ -95,6 +145,7 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
+// Aba "Início": busca, filtros, filme em destaque e lista da comunidade.
 class _HomeTab extends StatefulWidget {
   const _HomeTab({
     required this.movies,
@@ -103,156 +154,123 @@ class _HomeTab extends StatefulWidget {
     required this.onSeeAll,
   });
 
-  final Future<List<Movie>> movies;
+  final List<Movie> movies;
   final ReviewRepository reviewRepository;
-  final ValueChanged<Movie> onOpenMovie;
-  final VoidCallback onSeeAll;
+  final void Function(Movie) onOpenMovie; // chamada ao tocar em um filme
+  final VoidCallback onSeeAll; // chamada em "Ver todos" e na busca
 
   @override
   State<_HomeTab> createState() => _HomeTabState();
 }
 
 class _HomeTabState extends State<_HomeTab> {
-  static const _filters = ['Em alta', 'Melhores notas', 'Rigor ativo'];
-  int _filter = 0;
+  final List<String> _filters = ['Em alta', 'Melhores notas', 'Rigor ativo'];
+  int _filter = 0; // filtro escolhido
 
-  ReviewStats _stats(Movie movie) =>
-      ReviewStats(widget.reviewRepository.reviewsForMovie(movie.id));
+  // Média e contagem de notas de um filme.
+  ReviewStats _statsOf(Movie movie) {
+    return ReviewStats(widget.reviewRepository.reviewsForMovie(movie.id));
+  }
 
-  List<Movie> _apply(List<Movie> all) {
-    final list = [...all];
+  // Aplica o filtro escolhido e devolve os filmes que devem aparecer.
+  List<Movie> _visibleMovies() {
+    // List.of faz uma cópia, para não bagunçar a lista original ao ordenar.
+    final list = List.of(widget.movies);
+
     if (_filter == 1) {
-      // Melhores notas: maior média primeiro.
-      list.sort((a, b) => _stats(b).average.compareTo(_stats(a).average));
-    } else if (_filter == 2) {
+      // Melhores notas: ordena pela média, da maior para a menor.
+      // sort recebe uma função que compara dois filmes (a e b);
+      // compareTo diz qual deles vem antes.
+      list.sort((a, b) => _statsOf(b).average.compareTo(_statsOf(a).average));
+    }
+    if (_filter == 2) {
       // Rigor ativo: só filmes que já têm avaliações.
-      return list.where((m) => _stats(m).count > 0).toList();
+      // where mantém apenas os itens que passam no teste.
+      return list.where((movie) => _statsOf(movie).count > 0).toList();
     }
     return list;
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<Movie>>(
-      future: widget.movies,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return const Center(
-            child: Text('Não foi possível carregar os filmes.'),
-          );
-        }
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
+    final movies = _visibleMovies();
 
-        final movies = _apply(snapshot.data!);
+    // A lista da tela é montada com add(): fica fácil de ler passo a passo.
+    final children = <Widget>[
+      _buildHeader(),
+      const SizedBox(height: 16),
+      _buildSearchBox(),
+      const SizedBox(height: 14),
+      _buildFilterChips(),
+      const SizedBox(height: 18),
+    ];
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          children: [
-            const Row(
-              children: [
-                Text(
-                  'CineCrivo',
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Spacer(),
-                Icon(Icons.notifications_none, color: AppColors.textSecondary),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _SearchBox(onTap: widget.onSeeAll),
-            const SizedBox(height: 14),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (var i = 0; i < _filters.length; i++) ...[
-                    ToggleChip(
-                      label: _filters[i],
-                      selected: _filter == i,
-                      onTap: () => setState(() => _filter = i),
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            if (movies.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 32),
-                child: Center(
-                  child: Text(
-                    'Nenhum filme com avaliações ainda.',
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
-                ),
-              )
-            else ...[
-              _FeaturedCard(
-                movie: movies.first,
-                stats: _stats(movies.first),
-                onTap: () => widget.onOpenMovie(movies.first),
-              ),
-              if (movies.length > 1) ...[
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    const Text(
-                      'Na comunidade',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: widget.onSeeAll,
-                      child: const Text('Ver todos'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                for (final movie in movies.skip(1))
-                  MovieListTile(
-                    movie: movie,
-                    stats: _stats(movie),
-                    onTap: () => widget.onOpenMovie(movie),
-                  ),
-              ],
-            ],
-            const SizedBox(height: 12),
-            const InfoCard(
-              title: 'Menos impulso. Mais cinema.',
-              message:
-                  'Notas de 1 e 5 estrelas precisam de critérios e justificativa.',
-              tone: Tone.neutral,
-            ),
-          ],
-        );
-      },
+    if (movies.isEmpty) {
+      children.add(const Padding(
+        padding: EdgeInsets.symmetric(vertical: 32),
+        child: Center(
+          child: Text(
+            'Nenhum filme com avaliações ainda.',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+        ),
+      ));
+    } else {
+      // O primeiro filme da lista vira o destaque.
+      children.add(_FeaturedCard(
+        movie: movies[0],
+        stats: _statsOf(movies[0]),
+        onTap: () => widget.onOpenMovie(movies[0]),
+      ));
+
+      // Os demais vão na lista "Na comunidade".
+      if (movies.length > 1) {
+        children.add(const SizedBox(height: 24));
+        children.add(_buildCommunityHeader());
+        children.add(const SizedBox(height: 8));
+        for (int i = 1; i < movies.length; i++) {
+          final movie = movies[i];
+          children.add(MovieListTile(
+            movie: movie,
+            stats: _statsOf(movie),
+            onTap: () => widget.onOpenMovie(movie),
+          ));
+        }
+      }
+    }
+
+    children.add(const SizedBox(height: 12));
+    children.add(const InfoCard(
+      title: 'Menos impulso. Mais cinema.',
+      message: 'Notas de 1 e 5 estrelas precisam de critérios e justificativa.',
+      tone: Tone.neutral,
+    ));
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      children: children,
     );
   }
-}
 
-class _SearchBox extends StatelessWidget {
-  const _SearchBox({required this.onTap});
-  final VoidCallback onTap;
+  Widget _buildHeader() {
+    return const Row(
+      children: [
+        Text('CineCrivo', style: AppText.pageTitle),
+        Spacer(), // empurra o sino para a direita
+        Icon(Icons.notifications_none, color: AppColors.textSecondary),
+      ],
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
+  // Parece um campo de busca, mas é um botão: leva para a aba Explorar,
+  // onde a busca de verdade existe.
+  Widget _buildSearchBox() {
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
+        onTap: widget.onSeeAll,
         child: const Padding(
           padding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           child: Row(
@@ -269,8 +287,39 @@ class _SearchBox extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildFilterChips() {
+    final chips = <Widget>[];
+    for (int i = 0; i < _filters.length; i++) {
+      chips.add(ToggleChip(
+        label: _filters[i],
+        selected: _filter == i,
+        onTap: () => setState(() => _filter = i),
+      ));
+      chips.add(const SizedBox(width: 10));
+    }
+    // Rolagem horizontal, caso os filtros não caibam na largura da tela.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: chips),
+    );
+  }
+
+  Widget _buildCommunityHeader() {
+    return Row(
+      children: [
+        const Text('Na comunidade', style: AppText.sectionTitle),
+        const Spacer(),
+        TextButton(
+          onPressed: widget.onSeeAll,
+          child: const Text('Ver todos'),
+        ),
+      ],
+    );
+  }
 }
 
+// Card grande do filme em destaque.
 class _FeaturedCard extends StatelessWidget {
   const _FeaturedCard({
     required this.movie,
@@ -284,12 +333,15 @@ class _FeaturedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // GestureDetector deixa o card inteiro clicável.
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: SizedBox(
           height: 230,
+          // Stack empilha widgets um sobre o outro (camadas):
+          // pôster no fundo, degradê escuro, etiqueta e textos por cima.
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -299,6 +351,7 @@ class _FeaturedCard extends StatelessWidget {
                 height: double.infinity,
                 radius: 0,
               ),
+              // Degradê de transparente para preto: deixa o texto legível.
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -309,12 +362,12 @@ class _FeaturedCard extends StatelessWidget {
                   ),
                 ),
               ),
+              // Positioned coloca o widget em um ponto exato do Stack.
               Positioned(
                 left: 16,
                 top: 16,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: const Color(0xCC17171E),
                     borderRadius: BorderRadius.circular(6),
@@ -348,31 +401,7 @@ class _FeaturedCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        RatingLabel(stats, fontSize: 18),
-                        if (stats.count > 0)
-                          const Text(
-                            '  / 5',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        const Spacer(),
-                        const Icon(Icons.verified_user_outlined,
-                            size: 14, color: AppColors.primary),
-                        const SizedBox(width: 4),
-                        const Text(
-                          'Média da comunidade',
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
+                    _buildRatingRow(),
                   ],
                 ),
               ),
@@ -381,5 +410,32 @@ class _FeaturedCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // Linha com a nota à esquerda e o selo "Média da comunidade" à direita.
+  Widget _buildRatingRow() {
+    final children = <Widget>[RatingLabel(stats, fontSize: 18)];
+    if (stats.count > 0) {
+      children.add(const Text(
+        '  / 5',
+        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+      ));
+    }
+    children.add(const Spacer());
+    children.add(const Icon(
+      Icons.verified_user_outlined,
+      size: 14,
+      color: AppColors.primary,
+    ));
+    children.add(const SizedBox(width: 4));
+    children.add(const Text(
+      'Média da comunidade',
+      style: TextStyle(
+        color: AppColors.primary,
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+      ),
+    ));
+    return Row(children: children);
   }
 }

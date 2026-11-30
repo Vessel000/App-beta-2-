@@ -1,22 +1,24 @@
+// Uma avaliação feita por um perfil. Depois de criada ela não muda:
+// para editar, o app cria uma nova Review e troca a antiga por ela.
 class Review {
   const Review({
-    required this.movieId, // A qual filme pertence
-    required this.author, // O autor que escreveu a review
-    required this.stars, // A nota dada
-    required this.comment, // Contéudo
-    required this.createdAt, // Data de criação
+    required this.movieId,
+    required this.author,
+    required this.stars,
+    required this.comment,
+    required this.createdAt,
     this.criteria = const [],
   });
 
-  final String movieId;
+  final String movieId; // A qual filme pertence
+  final String author; // Nome de quem escreveu
+  final double stars; // Nota de 1 a 5 (de 0,5 em 0,5)
+  final String comment; // Conteúdo
+  final DateTime createdAt; // Data de criação
+  final List<String> criteria; // Critérios (Roteiro, Atuação...)
 
-  final String author;
-  final double stars;
-  final String comment;
-  final DateTime createdAt;
-
-  // Critérios que sustentam a nota (Roteiro, Atuação, Direção...)
-  final List<String> criteria;
-
-  bool get isExtreme => stars <= 1.5 || stars >= 4.5; // Verifica se uma nota é extrema ou não (Muito alta ou baixa)
+  // "get" cria uma propriedade calculada: review.isExtreme funciona
+  // como um campo, mas o valor é calculado na hora.
+  // Nota extrema = muito baixa (até 1,5) ou muito alta (4,5 ou mais).
+  bool get isExtreme => stars <= 1.5 || stars >= 4.5;
 }

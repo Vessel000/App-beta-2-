@@ -1,31 +1,33 @@
 import 'review.dart';
 
-// Calculo de média e distribuição das notas de um filme
+// Calcula a média e a distribuição das notas de um filme.
+// É criada na hora, sempre que a tela precisa dos números.
 class ReviewStats {
-  ReviewStats(List<Review> reviews)
-      : count = reviews.length, //Quantidade
-        average = reviews.isEmpty //Soma das notas dividido por quantidade
-            ? 0
-            : reviews.fold<double>(0, (sum, r) => sum + r.stars) /
-                reviews.length,
-        buckets = _buildBuckets(reviews);
+  int count = 0; // Quantidade de avaliações
+  double average = 0; // Média das notas (0 se não houver avaliações)
 
-  final int count;
-  final double average;
+  // Quantas avaliações cada nota inteira (1 a 5) recebeu.
+  Map<int, int> buckets = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
 
-  // Quantidade de reviews por estrela inteira (1 a 5). Notas com meia
-  // estrela são arredondadas (4,5 conta como 5)
-  final Map<int, int> buckets;
+  ReviewStats(List<Review> reviews) {
+    count = reviews.length;
 
-  // Fração (0 a 1) de reviews em determinada estrela.
-  double share(int star) => count == 0 ? 0 : (buckets[star] ?? 0) / count;
-
-  static Map<int, int> _buildBuckets(List<Review> reviews) {
-    final map = {for (var i = 1; i <= 5; i++) i: 0};
+    double sum = 0;
     for (final review in reviews) {
-      final key = review.stars.round().clamp(1, 5).toInt();
-      map[key] = (map[key] ?? 0) + 1;
+      sum += review.stars;
+
+      // round() arredonda: 4,5 conta como 5 e 1,5 conta como 2.
+      final star = review.stars.round();
+      buckets[star] = (buckets[star] ?? 0) + 1;
     }
-    return map;
+
+    if (count > 0) average = sum / count;
+  }
+
+  // Fração (de 0 a 1) das avaliações que receberam essa nota.
+  // Usada para desenhar as barras de porcentagem.
+  double share(int star) {
+    if (count == 0) return 0;
+    return (buckets[star] ?? 0) / count;
   }
 }
